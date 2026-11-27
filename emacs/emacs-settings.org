@@ -2947,7 +2947,7 @@ or just the function names if the hook name is the same as the package name + "h
             (mapcar #'cdr skeleton-custom-alist))
     (with-eval-after-load 'lsp-mode #'go--remove-unwatched-files)
 
-    :bind (:map go-mode-map
+    :bind (:map go-ts-mode-map
                 ("C-c t"      . #'lsp-find-type-definition-other-window)
                 ("C-3"        . #'lsp-ui-doc-glance)
                 ("C-c _"      . #'quick-action-go-debug)
@@ -3028,6 +3028,11 @@ or just the function names if the hook name is the same as the package name + "h
        (print-debug "1")
        (let ((block-end (save-excursion (forward-sexp)
                                         (point)))
+             (hs-at-block-func (cond ((functionp 'hs-looking-at-block-start-p--default)
+                                      'hs-looking-at-block-start-p--default)
+                                     ((functionp 'hs-looking-at-block-start-p)
+                                      'hs-looking-at-block-start-p)
+                                     (t (error "No equvalent function to hs-looking-at-block-start-p"))))
              (lines-num-to-jump 1))
          (while (< (pos-eol) block-end)
            (next-line lines-num-to-jump)
@@ -3043,7 +3048,7 @@ or just the function names if the hook name is the same as the package name + "h
                         (setq lines-num-to-jump 1))
 
                ;; Hide standard blocks
-               (if (hs-looking-at-block-start-p--default)
+               (if (funcall hs-at-block-func)
                    (progn
                      (hs-hide-block)
                      (forward-sexp)
