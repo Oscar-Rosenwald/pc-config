@@ -31,11 +31,16 @@ alias jd  = jj describe
 alias jss = jj show -s
 alias jsh = jj show
 alias jbl = jj bookmark list
+# jj bookmark delete && jj bookmark untrack
+def jbd [...rest] { jj bookmark delete ...$rest; jj bookmark untrack ...$rest }
 alias "jj copy" = jj duplicate
 alias "j clone" = jj duplicate
+# jj git push -b
 def jgp [...rest] { ^jj git push -b ...$rest }
+# jj git fetch -b
 def jgf [...rest] { ^jj git fetch -b ...$rest }
 def jdm [...rest] { ^jj describe -m ...$rest }
+alias jr [...rest] { ^jj log -r ...$rest }
 alias jp = jgp
 alias jf = jgf
 
