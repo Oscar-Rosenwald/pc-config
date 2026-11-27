@@ -20,7 +20,6 @@ export def tests [
   testTarget: string # The path to the test. All versions are accepted.
   ...args: string    # runs (r), jobs (j), output (o), timeout (t), race (R), filter (f), no filter (a)
   --recursive (-r)   # Run all tests in given directory
-  --help (-h)
 ] {
   cd $env.VAION_PATH
 
