@@ -10,7 +10,7 @@ module kubectl {
 
   def all-contexts [] {
 	[
-	  ao1
+      ao1
 	  ho1
 	  lf1
 	  lf2
@@ -34,7 +34,79 @@ module kubectl {
 	  aw1
 	  aw2
 	  sw1
-	]
+      na1
+      na2
+      na3
+      na4
+      na5
+      na6
+      au1
+      eu2
+      eu4
+      eu5
+      eu1
+      eu3
+      us1
+      us3
+      us8
+      us2
+      us4
+      us7
+      us5
+      us6
+    ]
+  }
+
+  def context-lookup [] {
+    {
+	  # By URL
+      na1: "lf5"
+      na2: "lf10"
+      na3: "lf13"
+      na4: "lf14"
+      na5: "lf17"
+      na6: "lf20"
+      au1: "lf3"
+      eu2: "lf6"
+      eu4: "lf9"
+      eu5: "lf15"
+      eu1: "lf2"
+      eu3: "lf8"
+      us1: "lf1"
+      us3: "lf7"
+      us8: "lf19"
+      us2: "lf4"
+      us4: "lf11"
+      us7: "lf18"
+      us5: "lf12"
+      us6: "lf16"
+
+	  # By context
+      ao1: "ao1"
+      ho1: "ho1"
+      lf1: "lf1"
+      lf2: "lf2"
+      lf3: "lf3"
+      lf4: "lf4"
+      lf5: "lf5"
+      lf6: "lf6"
+      lf7: "lf7"
+      lf8: "lf8"
+      lf9: "lf9"
+      lf10: "lf10"
+      lf11: "lf11"
+      lf12: "lf12"
+      lf13: "lf13"
+      lf14: "lf14"
+      lf15: "lf15"
+      lf16: "lf16"
+      lf17: "lf17"
+      lf18: "lf18"
+      lf19: "lf19"
+      aw1: "aw1"
+      aw2: "aw2"
+      sw1: "sw1"
+    }
   }
 
   def mgmt-extension [] { '-0' }
@@ -79,6 +151,7 @@ module kubectl {
     podExtension: string, # Either -0 or -db-0, to be appended to the three-word VMS serial.
   ] {
 	validate $context $namespace
+	let context = context-lookup | get $context
 
     let kubeOutput = (kubectl get ingress
       --context=$"($context)"
@@ -150,6 +223,7 @@ module kubectl {
 	--namespace-suffix(-n): string@namespace-complete, # Defaults to Prod
   ] {
 	let context = if $context == null { "aw1" } else { $context }
+	let context = context-lookup | get $context
 	let namespace_suffix = if $namespace_suffix == null { "prod" } else { $namespace_suffix }
 	let podName = generic pod name $vmsName $component $context $namespace_suffix
 
@@ -177,6 +251,8 @@ module kubectl {
 	--friendly(-f), # Print the friendly version instead of the SHA
 	--only-manifest(-m), # Print the whole manifest instead of the version
   ] {
+	let context = if $context == null { "aw1" } else { $context }
+	let context = context-lookup | get $context
 	let namespace_suffix = if $namespace_suffix == null { 'prod' } else { $namespace_suffix }
 	let podName = mgmt pod $vmsName --namespace-suffix $namespace_suffix --context $context
 	assert one pod $podName
@@ -212,6 +288,8 @@ module kubectl {
 	--context(-c): string@all-contexts, # Defaults to "aw1"
 	--namespace-suffix(-n): string@namespace-complete, # Defaults to Prod
   ] {
+	let context = if $context == null { "aw1" } else { $context }
+	let context = context-lookup | get $context
 	let namespace_suffix = if $namespace_suffix == null { 'prod' } else { $namespace_suffix }
 	let podName = db pod $vmsName --namespace-suffix $namespace_suffix --context $context
 	assert one pod $podName
@@ -237,6 +315,7 @@ module kubectl {
 	--no-follow(-f), # Inhibit following the logs
   ] {
 	let context = if $context == null { "aw1" } else { $context }
+	let context = context-lookup | get $context
 	let namespace_suffix = if $namespace_suffix == null { "prod" } else { $namespace_suffix }
 	let podName = generic pod name $vmsName $component $context $namespace_suffix
 	
