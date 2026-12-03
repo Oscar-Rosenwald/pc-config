@@ -1916,6 +1916,10 @@ or just the function names if the hook name is the same as the package name + "h
     (org-indent-mode -1)
     (turn-on-evil-mode))
 
+  (defun advice/org-todo (&rest ignored)
+    (interactive "P")
+    (org-todo--advice-heading-movement current-prefix-arg))
+
   (defun mine/writing-org-roam-file ()
     (auto-fill-mode 1)
     (flyspell-mode 1)
@@ -2302,7 +2306,7 @@ or just the function names if the hook name is the same as the package name + "h
     (add-to-list 'org-agenda-custom-commands
   			   '("N" "Like 'n' but sensible" ((agenda "+LEVEL<=2") (tags-todo "+LEVEL<=2"))))
 
-    (advice-add 'org-todo :after (lambda () (org-todo--advice-heading-movement current-prefix-arg)))
+    (advice-add 'org-todo :after #'advice/org-todo)
     (advice-add 'org-insert-todo-heading-respect-content :override #'mine--org-insert-todo-heading-respect-content)
     (advice-add 'org-table-next-field :after #'org--align-table-hook)
     (advice-add 'org-table-previous-field :after #'org--align-table-hook)
@@ -2668,12 +2672,12 @@ or just the function names if the hook name is the same as the package name + "h
   Prefix argument -> turn it off if negative, on if positive"
     (interactive "P")
     (let ((state (null lsp-ui-doc-show-with-cursor)))
-  	(setq lsp-ui-doc-show-with-cursor state)
-  	(if state
-  		(message "Docs on cursor hover enabled")
-  	  (message "Docs on cursor hover disabled"))))
+      (setq lsp-ui-doc-show-with-cursor state)
+      (if state
+          (message "Docs on cursor hover enabled")
+        (message "Docs on cursor hover disabled"))))
 
-  (defun mine/lsp-hook ()
+  (defun hook/lsp-mode ()
     (lsp-dired-mode 1))
 
   (defun lsp--progress-status ()
@@ -2694,7 +2698,7 @@ or just the function names if the hook name is the same as the package name + "h
   (defun lsp-workspace-restart--really ()
     (interactive)
     (when (y-or-n-p "Really restart? ")
-  	(call-interactively #'lsp-workspace-restart)))
+      (call-interactively #'lsp-workspace-restart)))
 
   (use-package lsp-ui
     :ensure t
@@ -2719,27 +2723,33 @@ or just the function names if the hook name is the same as the package name + "h
 
     (add-to-list 'lsp-language-id-configuration '(go-ts-mode . "go"))
     (lsp-register-client (make-lsp-client
-  						:new-connection (lsp-stdio-connection "gopls")
-  						:activation-fn (lsp-activate-on "go")
-  						:server-id 'gopls))
+                          :new-connection (lsp-stdio-connection "gopls")
+                          :activation-fn (lsp-activate-on "go")
+                          :server-id 'gopls))
 
     (add-to-list 'lsp-language-id-configuration '(rust-ts-mode . "rust"))
     (lsp-register-client (make-lsp-client
-  						:new-connection (lsp-stdio-connection "rust-analyzer")
-  						:activation-fn (lsp-activate-on "rust")
-  						:server-id 'rust-analyzer))
+                          :new-connection (lsp-stdio-connection "rust-analyzer")
+                          :activation-fn (lsp-activate-on "rust")
+                          :server-id 'rust-analyzer))
+
+    (add-to-list 'lsp-language-id-configuration '(typescript-ts-mode . "typescript"))
+    (lsp-register-client (make-lsp-client
+  						:new-connection (lsp-stdio-connection '("typescript-language-server" "--stdio"))
+  						:activation-fn (lsp-activate-on "typescript")
+  						:server-id 'typescript-language-server))
 
     :bind (:map lsp-mode-map
-  			  ("C-c r"		. #'lsp-find-references)
-  			  ("C-c R"		. #'lsp-rename)
-  			  ("C-c i"		. #'lsp-goto-implementation)
-  			  ("C-c T"		. #'lsp-goto-type-definition)
-  			  ("C-c d"		. #'lsp-find-definition)
-  			  ("C-c M-r"	. #'lsp-rid-me-of-my-misery)
-  			  ("C-c C-r"	. #'lsp-workspace-restart--really)
-  			  ("C-5"		. #'lsp-show-docs-with-cursor))
+                ("C-c r"      . #'lsp-find-references)
+                ("C-c R"      . #'lsp-rename)
+                ("C-c i"      . #'lsp-goto-implementation)
+                ("C-c T"      . #'lsp-goto-type-definition)
+                ("C-c d"      . #'lsp-find-definition)
+                ("C-c M-r"    . #'lsp-rid-me-of-my-misery)
+                ("C-c C-r"    . #'lsp-workspace-restart--really)
+                ("C-5"        . #'lsp-show-docs-with-cursor))
 
-    :hook ((lsp-mode . mine/lsp-hook))
+    :hook ((lsp-mode . hook/lsp-mode))
     :defer t)
 #+END_SRC
 ** go-mode go-ts-mode
@@ -2907,7 +2917,7 @@ or just the function names if the hook name is the same as the package name + "h
                 "/\\.licenses"))))
 
   (defun hook/go-ts-mode ()
-    (lsp-deferred)
+    (lsp)
     (yas-minor-mode 1)
     (vc-mode 1)
     (hs-minor-mode 1)
@@ -2918,7 +2928,6 @@ or just the function names if the hook name is the same as the package name + "h
     (unless (bound-and-true-p company-p) (company-mode -1))
     (lsp-ui-mode -1)
     (lsp-ui-doc-mode 1)
-    (font-lock-fontify-buffer)
     (turn-on-evil-mode 1)
     (add-hook 'before-save-hook #'gofmt-before-save t t)
     (add-hook 'before-save-hook #'lsp-format-buffer t t)
@@ -3252,7 +3261,7 @@ or just the function names if the hook name is the same as the package name + "h
 ** rust-mode rust-ts-mode
 #+BEGIN_SRC emacs-lisp
   (defun rust--mode-hooks-func()
-    (lsp-deferred)
+    (lsp)
     (yas-minor-mode 1)
     (vc-mode 1)
     (hs-minor-mode 1)
@@ -3260,18 +3269,17 @@ or just the function names if the hook name is the same as the package name + "h
     (toggle-truncate-lines -1)
     (visual-line-mode 1)
     (unless (bound-and-true-p company-p) (company-mode -1))
+    (add-hook 'before-save-hook #'lsp-format-buffer 100 t)
+    (add-hook 'before-save-hook #'lsp-organize-imports 0 t)
     (turn-on-evil-mode 1)
     (lsp-ui-mode -1)
-    (lsp-ui-doc-mode 1)
-    (font-lock-fontify-buffer))
+    (lsp-ui-doc-mode 1))
 
   (use-package rust-ts-mode
     :ensure t
     :after lsp-mode
     :hook ((rust-ts-mode . rust--mode-hooks-func))
     :config
-    (add-hook before-save-hook #'lsp-format-buffer t t)
-    (add-hook before-save-hook #'lsp-organize-imports t t)
     :bind (:map rust-ts-mode-map
   			  ("C-3" . 'lsp-ui-doc-glance))
     :defer t)
@@ -3726,7 +3734,6 @@ hooks, advice, global key bindings not tied to installed packages
   (add-hook 'doc-view-mode-hook #'turn-off-evil-mode)
   (add-hook 'image-mode-hook (lambda () (evil-local-mode -1)))
   (add-hook 'window-configuration-change-hook #'balance-windows)
-  (add-hook 'before-save-hook 'font-lock-fontify-buffer)
   (add-hook 'find-file-hook (lambda ()
                               (if (or (string= "image-mode" major-mode)
                                       (string= "doc-view-mode" major-mode))
