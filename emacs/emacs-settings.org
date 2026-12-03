@@ -1901,14 +1901,14 @@ or just the function names if the hook name is the same as the package name + "h
   The IDs are markdown friendly."
     (interactive "P")
     (org-map-entries (lambda ()
-  					 (let* ((id (org-entry-get nil "CUSTOM_ID"))
-  							(heading (org-get-heading t t t t))
-  							(lower-heading (downcase heading)))
-  					   (unless (and (not force) id)
-  						 (org-entry-put nil
-  										"CUSTOM_ID"
-  										(string-replace " " "-" lower-heading)))))
-  				   nil 'file nil))
+                       (let* ((id (org-entry-get nil "CUSTOM_ID"))
+                              (heading (org-get-heading t t t t))
+                              (lower-heading (downcase heading)))
+                         (unless (and (not force) id)
+                           (org-entry-put nil
+                                          "CUSTOM_ID"
+                                          (string-replace " " "-" lower-heading)))))
+                     nil 'file nil))
 
   (defun org--hook ()
     (setq org-indent-indentation-per-level 1)
@@ -1925,7 +1925,7 @@ or just the function names if the hook name is the same as the package name + "h
     (flyspell-mode 1)
     (setq-local ispell-personal-dictionary mine/org-roam-writing-dir))
 
-  (defun mine--org-roam-node-read-advice (orig-read &rest orig-args)
+  (defun advice/org-roam-node-read (orig-read &rest orig-args)
     "Advice around `org-roam-node-read' (which is called by
   `org-roam-node-find' and `org-roam-node-insert') which adds a filter for
   nodes by specified tags. The file- or directory-local variable
@@ -1937,45 +1937,45 @@ or just the function names if the hook name is the same as the package name + "h
   node must have. The user is given a choice from tags defined by
   `mine--org-roam-node-tags', but any string is accepted."
     (let* ((desired-tags (cond ((equal 16 (car current-prefix-arg))
-  							  (list (completing-read
-  									 "Which node tag do you want to filter on? "
-  									 mine--org-roam-node-tags)))
-  							 ((and (boundp 'mine--org-roam-node-tags)
-  								   (null current-prefix-arg))
-  							  mine--org-roam-node-tags)
-  							 (t nil)))
-  		 (new-filter (lambda (node)
-  					   (seq-some (lambda (tag) (or (null desired-tags)
-  												   (member tag desired-tags)))
-  								 (org-roam-node-tags node))))
-  		 (orig-args-valid-count (cl-count-if (lambda (arg) (not (null arg))) orig-args))
-  		 (initial-input (car orig-args))
-  		 (final-args (list initial-input new-filter)))
+                                (list (completing-read
+                                       "Which node tag do you want to filter on? "
+                                       mine--org-roam-node-tags)))
+                               ((and (boundp 'mine--org-roam-node-tags)
+                                     (null current-prefix-arg))
+                                mine--org-roam-node-tags)
+                               (t nil)))
+           (new-filter (lambda (node)
+                         (seq-some (lambda (tag) (or (null desired-tags)
+                                                     (member tag desired-tags)))
+                                   (org-roam-node-tags node))))
+           (orig-args-valid-count (cl-count-if (lambda (arg) (not (null arg))) orig-args))
+           (initial-input (car orig-args))
+           (final-args (list initial-input new-filter)))
 
-  	;; Don't override the original filter if one was supplied.
-  	(when (and orig-args (>  orig-args-valid-count 0))
-  	  (setq final-args orig-args))
+      ;; Don't override the original filter if one was supplied.
+      (when (and orig-args (>  orig-args-valid-count 0))
+        (setq final-args orig-args))
 
-  	;; Call the original function with the correct (maybe new) filter.
-  	(apply orig-read final-args)))
+      ;; Call the original function with the correct (maybe new) filter.
+      (apply orig-read final-args)))
 
   (defun fill-paragraph-before-org-meta-return (&rest args)
     "Meant as advice for `org-meta-return'."
     (interactive)
     (when auto-fill-function
-  	(if (string= major-mode "org-mode")
-  		(org-fill-paragraph)
-  	  (fill-paragraph))))
+      (if (string= major-mode "org-mode")
+          (org-fill-paragraph)
+        (fill-paragraph))))
 
   (defun org--align-table-hook (&rest IGNORE)
     "Hook to be run after moving around an org table or aligning it in the way which ignores the width token."
     (when (org-table-p)
-  	(org-table-toggle-column-width '(4))))
+      (org-table-toggle-column-width '(4))))
 
   (defun mine--org-insert-todo-heading-respect-content (&optional _)
     "Replacing `org-insert-todo-heading-respect-content' because that has a bug in it I think."
     (let ((org-insert-heading-respect-content t))
-  	(org-insert-todo-heading nil t)))
+      (org-insert-todo-heading nil t)))
 
   (defun org-tree-to-indirect-buffer-hide ()
     "When `org-tree-to-indirect-buffer' is called, this hides that buffers name, as it is way too long."
@@ -2000,46 +2000,46 @@ or just the function names if the hook name is the same as the package name + "h
     (unless region-end (setq region-end (buffer-end 1)))
 
     (let* ((target-pos (save-excursion
-  					   (goto-char region-start)
-  					   (re-search-forward (format "^\\*\\{%s\\} \\(\\[.*\\] \\)?%s$"
-  												  target-level target-heading-string)
-  										  region-end)
-  					   (print-debug "This is the target heading's location")
-  					   (point)))
-  		 (current-heading (substring-no-properties (cdar (org-entry-properties (point) "ITEM"))))
-  		 (column-num (progn (print-debug (format "current column is %s" (current-column)))
-  							(current-column))))
+                         (goto-char region-start)
+                         (re-search-forward (format "^\\*\\{%s\\} \\(\\[.*\\] \\)?%s$"
+                                                    target-level target-heading-string)
+                                            region-end)
+                         (print-debug "This is the target heading's location")
+                         (point)))
+           (current-heading (substring-no-properties (cdar (org-entry-properties (point) "ITEM"))))
+           (column-num (progn (print-debug (format "current column is %s" (current-column)))
+                              (current-column))))
 
-  	(org-refile nil (current-buffer) (list target-heading-string buffer-file-name nil target-pos))
-  	(print-debug "Heading moved. Prefix arg: %s" current-prefix-arg)
-  	(if no-move
-  		(print-debug "Been told not to move. Staying in place.")
-  	  (print-debug "Now going to the new location")
-  	  (beginning-of-buffer)
-  	  (search-forward current-heading)
-  	  (print-debug (format "Moving to recorded column %s" column-num))
-  	  (move-to-column column-num))))
+      (org-refile nil (current-buffer) (list target-heading-string buffer-file-name nil target-pos))
+      (print-debug "Heading moved. Prefix arg: %s" current-prefix-arg)
+      (if no-move
+          (print-debug "Been told not to move. Staying in place.")
+        (print-debug "Now going to the new location")
+        (beginning-of-buffer)
+        (search-forward current-heading)
+        (print-debug (format "Moving to recorded column %s" column-num))
+        (move-to-column column-num))))
 
   (defun outline-list-siblings (&optional parent)
     "List all headings of the current level including this heading.
   With optional argument PARENT, move that many levels up."
     (unless parent (setq parent 0))
     (save-excursion
-  	(unless (= (org-outline-level) 1)
-  	  (outline-up-heading parent)
-  	  (print-debug "Moved up %d headings" parent))
+      (unless (= (org-outline-level) 1)
+        (outline-up-heading parent)
+        (print-debug "Moved up %d headings" parent))
 
-  	(let* ((level (org-outline-level))
-  		   (scope (if (= level 1) 'file
-  					(outline-up-heading 1)
-  					'tree)))
+      (let* ((level (org-outline-level))
+             (scope (if (= level 1) 'file
+                      (outline-up-heading 1)
+                      'tree)))
 
-  	  (print-debug "Searching in scope %s" (quote scope))
-  	  (org-map-entries '(replace-regexp-in-string
-  						 "\\[.*\\] " ""
-  						 (substring-no-properties (cdar (org-entry-properties (point) "ITEM"))))
-  					   (format "LEVEL=%s" level)
-  					   scope 'comment))))
+        (print-debug "Searching in scope %s" (quote scope))
+        (org-map-entries '(replace-regexp-in-string
+                           "\\[.*\\] " ""
+                           (substring-no-properties (cdar (org-entry-properties (point) "ITEM"))))
+                         (format "LEVEL=%s" level)
+                         scope 'comment))))
 
   (defun org-get-subtree-bounds (&optional parents)
     "Return a list with two elements: the start point and end point of the current org subtree.
@@ -2048,15 +2048,15 @@ or just the function names if the hook name is the same as the package name + "h
 
   Optional PARENTS moves up that many levels first."
     (save-excursion
-  	(when parents (outline-up-heading parents))
-  	(if (= (org-outline-level) 1) (progn (print-debug "Subtree is the whole buffer") (list (point-min) (point-max)))
-  	  (outline-up-heading 1 t)
-  	  (let (end)
-  		(org-mark-subtree)
-  		(print-debug "This is the subtree")
-  		(setq end (region-end))
-  		(deactivate-mark)
-  		(list (pos-eol) end)))))
+      (when parents (outline-up-heading parents))
+      (if (= (org-outline-level) 1) (progn (print-debug "Subtree is the whole buffer") (list (point-min) (point-max)))
+        (outline-up-heading 1 t)
+        (let (end)
+          (org-mark-subtree)
+          (print-debug "This is the subtree")
+          (setq end (region-end))
+          (deactivate-mark)
+          (list (pos-eol) end)))))
 
   (defun org-todo--advice-heading-movement (&optional arg)
     "Advice after `org-todo' which moves the current heading to the
@@ -2067,11 +2067,11 @@ or just the function names if the hook name is the same as the package name + "h
   heading, or silbings of the immediate parent. That is to say a
   heading is NOT going to be moved if either of these is true:
 
-  	- Any of the parents of the heading are an unfinished todo item.
+      - Any of the parents of the heading are an unfinished todo item.
 
-  	- None of the heading's siblings and the immediate parent's
-  	  siblings are equal to the required string as dictated by
-  	  `mine--org-move-heading-to-heading'.
+      - None of the heading's siblings and the immediate parent's
+        siblings are equal to the required string as dictated by
+        `mine--org-move-heading-to-heading'.
 
   This allows us to have e.g. multiple \"Done\" headings in the
   same file.
@@ -2081,81 +2081,81 @@ or just the function names if the hook name is the same as the package name + "h
 
     (interactive "P")
     (catch 'a
-  	;; Stop if we're in the wrong file
-  	(unless (assoc-with-file-wildcards buffer-file-name org-move-headings-alist)
-  	  (print-debug "Wrong file")
-  	  (throw 'a 0))
+      ;; Stop if we're in the wrong file
+      (unless (assoc-with-file-wildcards buffer-file-name org-move-headings-alist)
+        (print-debug "Wrong file")
+        (throw 'a 0))
 
-  	;; Only move this heading if it is a todo heading of any level.
-  	(unless (or (org-entry-is-todo-p) (org-entry-is-done-p))
-  	  (print-debug "Heading isn't a TODO heading")
-  	  (throw 'a 0))
+      ;; Only move this heading if it is a todo heading of any level.
+      (unless (or (org-entry-is-todo-p) (org-entry-is-done-p))
+        (print-debug "Heading isn't a TODO heading")
+        (throw 'a 0))
 
-  	(let (region-bounds ; Region in which the target heading must live
-  		  todo-state file-headings target-heading
-  		  target-level
-  		  ;; 1 if target heading is a sibling of the immediate parent, nil if
-  		  ;; it's a sibling of the current heading, or no subling at all.
-  		  parent-siblings
-  		  (my-siblings (outline-list-siblings 0))
-  		  (parents-siblings (outline-list-siblings 1)))
+      (let (region-bounds ; Region in which the target heading must live
+            todo-state file-headings target-heading
+            target-level
+            ;; 1 if target heading is a sibling of the immediate parent, nil if
+            ;; it's a sibling of the current heading, or no subling at all.
+            parent-siblings
+            (my-siblings (outline-list-siblings 0))
+            (parents-siblings (outline-list-siblings 1)))
 
-  	  ;; Find the target heading's name
-  	  (setq todo-state (save-excursion (outline-back-to-heading)
-  									   (beginning-of-line)
-  									   (cdar (org-entry-properties (point) "TODO")))
-  			file-headings (cadr (assoc-with-file-wildcards buffer-file-name org-move-headings-alist))
-  			target-heading (cdr (assoc todo-state file-headings)))
+        ;; Find the target heading's name
+        (setq todo-state (save-excursion (outline-back-to-heading)
+                                         (beginning-of-line)
+                                         (cdar (org-entry-properties (point) "TODO")))
+              file-headings (cadr (assoc-with-file-wildcards buffer-file-name org-move-headings-alist))
+              target-heading (cdr (assoc todo-state file-headings)))
 
-  	  (when (listp target-heading)
-  		(setq arg (or arg (eq (cadr target-heading) :stay)))
-  		(print-debug "TODO state is tagged with flag %s." (cadr target-heading))
-  		(setq target-heading (car target-heading)))
+        (when (listp target-heading)
+          (setq arg (or arg (eq (cadr target-heading) :stay)))
+          (print-debug "TODO state is tagged with flag %s." (cadr target-heading))
+          (setq target-heading (car target-heading)))
 
-  	  (print-debug "todo state: %s; file headings: %s; target heading is %s" todo-state (quote file-headings) target-heading)
-  	  (unless target-heading
-  		(print-debug "No target heading - skipping move")
-  		(throw 'a 0))
+        (print-debug "todo state: %s; file headings: %s; target heading is %s" todo-state (quote file-headings) target-heading)
+        (unless target-heading
+          (print-debug "No target heading - skipping move")
+          (throw 'a 0))
 
-  	  ;; Check that this heading should be moved. Move headings if they are at any
-  	  ;; todo level, but only if their parents are not todo entries. Such parents
-  	  ;; should be moved instead once all their children are resolved.
-  	  ;;
-  	  ;; We also do not move the heading if the immediate parent's siblings do not
-  	  ;; contain the expected target heading.
+        ;; Check that this heading should be moved. Move headings if they are at any
+        ;; todo level, but only if their parents are not todo entries. Such parents
+        ;; should be moved instead once all their children are resolved.
+        ;;
+        ;; We also do not move the heading if the immediate parent's siblings do not
+        ;; contain the expected target heading.
 
-  	  (save-excursion
-  		(unless (= (org-outline-level) 1)
-  		  (outline-up-heading 1)
-  		  (when (and (org-entry-is-todo-p) (not (member target-heading my-siblings)))
-  			(print-debug "parent is a TODO heading")
-  			(throw 'a 0))))
-  	  (when (string= (car (last (org-get-outline-path))) target-heading)
-  		(print-debug "Already at the target heading")
-  		(throw 'a 0))
+        (save-excursion
+          (unless (= (org-outline-level) 1)
+            (outline-up-heading 1)
+            (when (and (org-entry-is-todo-p) (not (member target-heading my-siblings)))
+              (print-debug "parent is a TODO heading")
+              (throw 'a 0))))
+        (when (string= (car (last (org-get-outline-path))) target-heading)
+          (print-debug "Already at the target heading")
+          (throw 'a 0))
 
-  	  ;; Is the heading in a suitable location?
-  	  (cond ((member target-heading my-siblings)      (progn (print-debug "target heading found among my siblings")
-  															 (setq parent-siblings nil
-  																   target-level (org-outline-level))))
-  			((member target-heading parents-siblings) (progn (print-debug "target heading found among parent's siblings")
-  															 (setq parent-siblings 1
-  																   target-level (1- (org-outline-level)))))
-  			(t (progn (print-debug "target heading not found in scope")
-  					  (throw 'a 0))))
+        ;; Is the heading in a suitable location?
+        (cond ((member target-heading my-siblings)      (progn (print-debug "target heading found among my siblings")
+                                                               (setq parent-siblings nil
+                                                                     target-level (org-outline-level))))
+              ((member target-heading parents-siblings) (progn (print-debug "target heading found among parent's siblings")
+                                                               (setq parent-siblings 1
+                                                                     target-level (1- (org-outline-level)))))
+              (t (progn (print-debug "target heading not found in scope")
+                        (throw 'a 0))))
 
-  	  (setq region-bounds (org-get-subtree-bounds parent-siblings))
-  	  (print-debug "Moving to target heading with target heading level, then moving cursor there %s" target-level (not arg))
-  	  (mine--org-move-heading-to-heading target-heading target-level (car region-bounds) (cadr region-bounds) arg))))
+        (setq region-bounds (org-get-subtree-bounds parent-siblings))
+        (print-debug "Moving to target heading with target heading level, then moving cursor there %s" target-level (not arg))
+        (mine--org-move-heading-to-heading target-heading target-level (car region-bounds) (cadr region-bounds) arg))))
 
   (defun advice/untabify-on-src-save ()
     "Advice to saving org src blocks. Will untabify and indent the buffer
   before saving it. Only works with some src major-modes."
     (when (member major-mode
-  				'(nix-ts-mode
-  				  nix-mode
-  				  emacs-lisp-mode))
-  	(mine/untabify-and-indent)))
+                  '(nix-ts-mode
+                    nix-mode
+                    emacs-lisp-mode))
+      (mine/untabify-and-indent)))
 
   (use-package org-contrib
     :defer t
@@ -2188,47 +2188,52 @@ or just the function names if the hook name is the same as the package name + "h
     (org-roam-db-location (file-truename (concat org-roam-directory "/org-roam.db")))
     (org-roam-completion-everywhere t)
     (org-roam-capture-templates '(("d" "default" plain "%?" :target
-  								 (file+head
-  								  "${slug}-%<%Y%m%d%H%M%S>.org"
-  								  "# -*- eval: (mine/writing-org-roam-file) -*-\n#+title: ${title}\n#+filetags: ")
-  								 :unnarrowed t)
-  								("w" "writing" plain "%?" :target
-  								 (file+head
-  								  "Writing/${slug}.org"
-  								  "# -*- eval: (mine/writing-org-roam-file) -*-\n#+title: ${title}\n#+filetags: writing")
-  								 :unnarrowed t)
-  								("C" "characters" plain "%?" :target
-  								 (file+head
-  								  "Writing/Recurring Characters/${slug}.org"
-  								  "# -*- eval: (mine/writing-org-roam-file) -*-\n#+title: ${title}\n#+filetags: writing \"recurring characters\"")
-  								 :unnarrowed t)
-  								("g" "good men" plain "%?" :target
-  								 (file+head
-  								  "Writing/Stories/Good Men/${slug}.org"
-  								  "# -*- eval: (mine/writing-org-roam-file) -*-\n#+title: ${title}\n#+filetags: story good-men writing")
-  								 :unnarrowed t)
-  								("W" "worldbuilding" plain "%?" :target
-  								 (file+head
-  								  "Writing/World/${slug}.org"
-  								  "# -*- eval: (mine/writing-org-roam-file) -*-\n#+title: ${title}\n#+filetags: writing worldbuilding")
-  								 :unnarrowed t)
-  								("t" "timeline" plain "%?" :target
-  								 (file+head
-  								  "Writing/Timeline/${slug}.org"
-  								  "# -*- eval: (mine/writing-org-roam-file) -*-\n#+title: ${title}\n#+filetags: writing timeline")
-  								 :unnarrowed t)
-  								("G" "card game" plain "%?" :target
-  								 (file+head
-  								  "Card Game/${slug}.org"
-  								  "# -*- eval: (mine/writing-org-roam-file) -*-\n#+title: ${title}\n#+filetags: card-game")
-  								 :unnarrowed t)))
+                                   (file+head
+                                    "${slug}-%<%Y%m%d%H%M%S>.org"
+                                    "# -*- eval: (mine/writing-org-roam-file) -*-\n#+title: ${title}\n#+filetags: ")
+                                   :unnarrowed t)
+                                  ("w" "writing" plain "%?" :target
+                                   (file+head
+                                    "Writing/${slug}.org"
+                                    "# -*- eval: (mine/writing-org-roam-file) -*-\n#+title: ${title}\n#+filetags: writing")
+                                   :unnarrowed t)
+                                  ("C" "characters" plain "%?" :target
+                                   (file+head
+                                    "Writing/Recurring Characters/${slug}.org"
+                                    "# -*- eval: (mine/writing-org-roam-file) -*-\n#+title: ${title}\n#+filetags: writing \"recurring characters\"")
+                                   :unnarrowed t)
+                                  ("g" "good men" plain "%?" :target
+                                   (file+head
+                                    "Writing/Stories/Good Men/${slug}.org"
+                                    "# -*- eval: (mine/writing-org-roam-file) -*-\n#+title: ${title}\n#+filetags: story good-men writing")
+                                   :unnarrowed t)
+                                  ("W" "worldbuilding" plain "%?" :target
+                                   (file+head
+                                    "Writing/World/${slug}.org"
+                                    "# -*- eval: (mine/writing-org-roam-file) -*-\n#+title: ${title}\n#+filetags: writing worldbuilding")
+                                   :unnarrowed t)
+                                  ("t" "timeline" plain "%?" :target
+                                   (file+head
+                                    "Writing/Timeline/${slug}.org"
+                                    "# -*- eval: (mine/writing-org-roam-file) -*-\n#+title: ${title}\n#+filetags: writing timeline")
+                                   :unnarrowed t)
+                                  ("G" "card game" plain "%?" :target
+                                   (file+head
+                                    "Card Game/${slug}.org"
+                                    "# -*- eval: (mine/writing-org-roam-file) -*-\n#+title: ${title}\n#+filetags: card-game")
+                                   :unnarrowed t)
+                                  ("n" "norsk" plain "%?" :target
+                                   (file+head
+                                    "Language/Norsk/${slug}.org"
+                                    "$ -*- eval: (mine/writing-org-roam-file) -*-\n#+title: ${title}\n#+filetags: languages norsk")
+                                   :unnarrowed t)))
     :bind (("C-c o b" . org-roam-buffer-toggle)
-  		 ("C-c o f" . org-roam-node-find)
-  		 ("C-c o i" . org-roam-node-insert)
-  		 ("C-c o a" . org-roam-alias-add)
-  		 ("C-c o s" . org-roam-db-sync)
-  		 ("C-c o I" . org-id-get-create)
-  		 ("C-c o A" . org-transclusion-add))
+           ("C-c o f" . org-roam-node-find)
+           ("C-c o i" . org-roam-node-insert)
+           ("C-c o a" . org-roam-alias-add)
+           ("C-c o s" . org-roam-db-sync)
+           ("C-c o I" . org-id-get-create)
+           ("C-c o A" . org-transclusion-add))
     :config
     (org-roam-setup)
     (org-roam-db-autosync-mode))
@@ -2262,49 +2267,49 @@ or just the function names if the hook name is the same as the package name + "h
     (org-transclusion-exclude-elements '(keyword property-drawer comment))
     
     (org-move-headings-alist (list
-  							(list
-  							 (file-name-concat PRIVATE-DIR "bugs.org")
-  							 '(("TASK" . "TODOs")
-  							   ("BUG" . "TODOs")
-  							   ("TODO" . "TODOs")
-  							   ("TASK_DOING" . "DOINGs")
-  							   ("DOING" . "DOINGs")
-  							   ("BUG_DOING" . "DOINGs")
-  							   ("TASK_WAITING" . "WAITINGs")
-  							   ("WAITING" . "WAITINGs")
-  							   ("BUG_WAITING" . "WAITINGs")
-  							   ("REVIEW" . "WAITINGs")
-  							   ("CANCELLED" "DONEs" :stay)
-  							   ("DONE" "DONEs" :stay)))
-  							(list
-  							 (file-name-concat documents-dir "writing/**/*.org")
-  							 '(("DONE" "DONEs" :stay)))
-  							'("/tmp/*.org"
-  							  (("TODO" . "TODOs")
-  							   ("DOING" . "DOINGs")
-  							   ("DONE" . "DONEs")))
-  							'("~/server/todo.org"
-  							  (("ONGOING" . "Ongoing tasks")
-  							   ("TASK" . "Ongoing tasks")
-  							   ("TODO" . "Bugs")
-  							   ("BUG" . "Bugs")
-  							   ("DONE" . "DONEs")))
-  							(list
-  							 (expand-file-name "~/Private/Documents/ha/state implementations.org")
-  							 '(("DONE" "DONEs" :stay)))))
+                              (list
+                               (file-name-concat PRIVATE-DIR "bugs.org")
+                               '(("TASK" . "TODOs")
+                                 ("BUG" . "TODOs")
+                                 ("TODO" . "TODOs")
+                                 ("TASK_DOING" . "DOINGs")
+                                 ("DOING" . "DOINGs")
+                                 ("BUG_DOING" . "DOINGs")
+                                 ("TASK_WAITING" . "WAITINGs")
+                                 ("WAITING" . "WAITINGs")
+                                 ("BUG_WAITING" . "WAITINGs")
+                                 ("REVIEW" . "WAITINGs")
+                                 ("CANCELLED" "DONEs" :stay)
+                                 ("DONE" "DONEs" :stay)))
+                              (list
+                               (file-name-concat documents-dir "writing/**/*.org")
+                               '(("DONE" "DONEs" :stay)))
+                              '("/tmp/*.org"
+                                (("TODO" . "TODOs")
+                                 ("DOING" . "DOINGs")
+                                 ("DONE" . "DONEs")))
+                              '("~/server/todo.org"
+                                (("ONGOING" . "Ongoing tasks")
+                                 ("TASK" . "Ongoing tasks")
+                                 ("TODO" . "Bugs")
+                                 ("BUG" . "Bugs")
+                                 ("DONE" . "DONEs")))
+                              (list
+                               (expand-file-name "~/Private/Documents/ha/state implementations.org")
+                               '(("DONE" "DONEs" :stay)))))
 
     :config
     (add-to-list 'org-agenda-files
-  			   (file-name-concat documents-dir "Martinismmus/Harmonogram.org")
-  			   t)
+                 (file-name-concat documents-dir "Martinismmus/Harmonogram.org")
+                 t)
     (add-to-list 'org-agenda-files
-  			   (file-name-concat PRIVATE-DIR "bugs.org")
-  			   t)
+                 (file-name-concat PRIVATE-DIR "bugs.org")
+                 t)
     (add-to-list 'org-agenda-files
-  			   "~/Desktop/on-call notes.org"
-  			   t)
+                 "~/Desktop/on-call notes.org"
+                 t)
     (add-to-list 'org-agenda-custom-commands
-  			   '("N" "Like 'n' but sensible" ((agenda "+LEVEL<=2") (tags-todo "+LEVEL<=2"))))
+                 '("N" "Like 'n' but sensible" ((agenda "+LEVEL<=2") (tags-todo "+LEVEL<=2"))))
 
     (advice-add 'org-todo :after #'advice/org-todo)
     (advice-add 'org-insert-todo-heading-respect-content :override #'mine--org-insert-todo-heading-respect-content)
@@ -2315,30 +2320,30 @@ or just the function names if the hook name is the same as the package name + "h
     (advice-add 'org-footnote-create-definition :before #'org--align-table-hook)
     (advice-add 'org-meta-return :before #'fill-paragraph-before-org-meta-return)
     (advice-add 'org-insert-heading-respect-content :before #'fill-paragraph-before-org-meta-return)
-    (advice-add 'org-roam-node-read :around 'mine--org-roam-node-read-advice)
+    (advice-add 'org-roam-node-read :around 'advice/org-roam-node-read)
     (advice-add 'org-edit-special :after #'turn-on-evil-mode)
     (advice-add 'org-edit-src-save :before #'advice/untabify-on-src-save)
 
     :bind  (:map org-mode-map
-  			   ("C-c C-x b" . org-tree-to-indirect-buffer-hide)
-  			   ("C-c p"     . org-previous-visible-heading)
-  			   ("C-c n"     . org-next-visible-heading)
-  			   ("C-c b"     . org-backward-heading-same-level)
-  			   ("C-c f"     . org-forward-heading-same-level)
-  			   ("C-c u"     . outline-up-heading)
-  			   ("C-c l"     . org-store-link)
-  			   ("C-c &"     . org-mark-ring-goto)
-  			   ("C-c m"     . #'insert-macro)
-  			   ("C-3"       . 'display-local-help)
-  			   ("C-c C-x b" . 'org-tree-to-indirect-buffer-hide)
-  			   ("C-c p"     . 'org-previous-visible-heading)
-  			   ("C-c n"     . 'org-next-visible-heading)
-  			   ("C-c b"     . 'org-backward-heading-same-level)
-  			   ("C-c f"     . 'org-forward-heading-same-level)
-  			   ("C-c u"     . 'outline-up-heading)
-  			   ("C-c 8"     . (lambda () (interactive) (org-table-recalculate 'iterate)))
-  			   ("C-c &"     . #'org-mark-ring-goto)
-  			   ("C-c 8"     . (lambda () (interactive) (org-table-recalculate 'iterate))))
+                 ("C-c C-x b" . org-tree-to-indirect-buffer-hide)
+                 ("C-c p"     . org-previous-visible-heading)
+                 ("C-c n"     . org-next-visible-heading)
+                 ("C-c b"     . org-backward-heading-same-level)
+                 ("C-c f"     . org-forward-heading-same-level)
+                 ("C-c u"     . outline-up-heading)
+                 ("C-c l"     . org-store-link)
+                 ("C-c &"     . org-mark-ring-goto)
+                 ("C-c m"     . #'insert-macro)
+                 ("C-3"       . 'display-local-help)
+                 ("C-c C-x b" . 'org-tree-to-indirect-buffer-hide)
+                 ("C-c p"     . 'org-previous-visible-heading)
+                 ("C-c n"     . 'org-next-visible-heading)
+                 ("C-c b"     . 'org-backward-heading-same-level)
+                 ("C-c f"     . 'org-forward-heading-same-level)
+                 ("C-c u"     . 'outline-up-heading)
+                 ("C-c 8"     . (lambda () (interactive) (org-table-recalculate 'iterate)))
+                 ("C-c &"     . #'org-mark-ring-goto)
+                 ("C-c 8"     . (lambda () (interactive) (org-table-recalculate 'iterate))))
     :ensure t)
 #+END_SRC
 ** tree-sitter treesitter
@@ -3580,6 +3585,24 @@ auto-complete ac-mode completion
     (princ (with-current-buffer buffer
              (format "<!DOCTYPE html><html><title>Impatient Markdown</title><xmp theme=\"united\" style=\"display:none;\"> %s  </xmp><script src=\"http://ndossougbe.github.io/strapdown/dist/strapdown.js\"></script></html>" (buffer-substring-no-properties (point-min) (point-max))))
            (current-buffer)))
+#+END_SRC
+** google-translate-mode
+#+BEGIN_SRC emacs-lisp
+  (use-package google-translate
+    :bind (("C-c t" . 'google-translate-smooth-translate)
+	   ("C-c T" . 'google-translate-query-translate))
+    :custom
+    (google-translate-translation-directions-alist '(("cs" . "en")
+                                                     ("en" . "cs")
+                                                     ("no" . "en")
+                                                     ("en" . "no")))
+    (google-translate-show-phonetic t)
+    (google-translate-preferable-input-methods-alist '((norwegian-keyboard . ("no"))
+                                                       (czech-qwerty . ("cs"))
+                                                       (nil .("en"))))
+    (google-translate-input-method-auto-toggling t)
+    (google-translate-enable-ido-completion t)
+    :ensure t)
 #+END_SRC
 * Generics
 hooks, advice, global key bindings not tied to installed packages
