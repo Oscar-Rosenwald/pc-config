@@ -8,41 +8,46 @@ alias :v = enter_vaion
 alias :p = enter_private
 alias :c = cd ~/cease/
 alias :l = cd ~/log-viewer
+alias :P = cd ~/pc-config/
 alias ~~ = enter_home
 
 
 # Git and friends
 
-alias g = git
-alias gs = git status
-alias :gup = git-update.sh
-def :grm [] { scream { git fm; git pull --rebase origin master } "Git Rebase" }
-alias gp = git_push
-def gps [] { scream { git_push --simple } "Git Push" }
-alias glg = git lg
-alias cmt = commit-today.sh
-alias j   = jj
-alias js  = jj st
-alias jl  = jj log -r '::@'
-alias jla = jj log -r 'all()'
-alias j1  = jj log -n 10
-alias jn  = jj new
-alias jd  = jj describe
-alias jss = jj show -s
-alias jsh = jj show
-alias jbl = jj bookmark list
+# jj git push -b
+def jgp		[...rest] { ^jj git push -b ...$rest }
+# jj git fetch -b
+def jgf		[...rest] { ^jj git fetch -b ...$rest }
+def jr		[...rest] { ^jj log -r ...$rest }
+def :grm	[] { scream { git fm; git pull --rebase origin master } "Git Rebase" }
+def gps		[] { scream { git_push --simple } "Git Push" }
 # jj bookmark delete && jj bookmark untrack
-def jbd [...rest] { jj bookmark delete ...$rest; jj bookmark untrack ...$rest }
+def jbd		[...rest] { jj bookmark delete ...$rest; jj bookmark untrack ...$rest }
+# jj describe -m
+def jdm     [message: string, ...rest] { jj describe -m $message ...$rest }
+# Aliases
+alias g			= git
+alias gs		= git status
+alias :gup		= git-update.sh
+alias gp		= git_push
+alias glg		= git lg
+alias cmt		= commit-today.sh
+alias j			= jj
+alias js		= jj st
+alias jl		= jj log -r '::@'
+alias jla		= jj log -r 'all()'
+alias j1		= jj log -n 10
+alias jn		= jj new
+alias jd		= jj describe
+alias jss		= jj show -s
+alias jsh		= jj show
+alias jbl		= jj bookmark list
 alias "jj copy" = jj duplicate
 alias "j clone" = jj duplicate
-# jj git push -b
-def jgp [...rest] { ^jj git push -b ...$rest }
-# jj git fetch -b
-def jgf [...rest] { ^jj git fetch -b ...$rest }
-def jdm [...rest] { ^jj describe -m ...$rest }
-alias jr [...rest] { ^jj log -r ...$rest }
-alias jp = jgp
-alias jf = jgf
+alias jp		= jgp
+alias jf		= jgf
+alias jfm		= jj git fetch -b master
+alias jpm		= jj git push -b master
 
 
 # Emacs
