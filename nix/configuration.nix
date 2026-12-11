@@ -29,26 +29,25 @@
     vim
     wget
     git
-    firefox
-    terminator
+    firefox 
+    terminator # Terminal emulator.
     flameshot # Screenshots
     wl-clipboard # wl-copy and wl-paste for copy/paste from stdin / stdout
     foot # Sway terminal
     waybar # Sway status bar
     wofi # App launcher
     wl-clipboard # Clipboard for Wayland
-    nushell
-    jujutsu
-    eza
+    nushell # Better Bash
+    jujutsu # Git command-line frontend
     vivaldi
     google-chrome
     slack
     gimp
     inkscape
-    bat
+    bat # Better cat
     eza # Better ls
     fzf # Fuzzy finder
-    carapace
+    carapace # All-in-one command-line completion
     nnn # terminal file manager
     zip
     unzip
@@ -62,9 +61,12 @@
     emacs
     gnutls
     gcc
-    rust-analyzer
-    gopls
+    rustc # Rust's compiler
+    cargo # Rust's package manager
+    rust-analyzer # Rust's LSP server
+    gopls # Go's LSP server
     ferdium # All-in-one messaging app
-    fuzzel
+    fuzzel # App launcher
+    just # Makefile replacement
   ];
 }

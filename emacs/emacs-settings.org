@@ -1680,6 +1680,8 @@
           (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src")
           (yaml "https://github.com/ikatyang/tree-sitter-yaml")
           (cpp "https://github.com/ikatyang/tree-sitter-cpp")
+  		(nu "https://github.com/nushell/tree-sitter-nu")
+  		(just "https://github.com/casey/tree-sitter-just")
           (nix "https://github.com/nix-community/tree-sitter-nix")
           (rust "https://github.com/tree-sitter/tree-sitter-rust")))
 
@@ -1863,7 +1865,7 @@ or just the function names if the hook name is the same as the package name + "h
     :ensure t
     :defer t)
 
-  (use-package go-eldoc
+  (use-package eldoc
     :ensure t
     :defer t)
 
@@ -1887,6 +1889,10 @@ or just the function names if the hook name is the same as the package name + "h
 
   (use-package xref
     :ensure t)
+
+  (use-package just-ts-mode
+    :ensure t
+    :defer t)
 #+END_SRC
 * Modes
 ** org-mode
@@ -2353,16 +2359,18 @@ or just the function names if the hook name is the same as the package name + "h
     "Installs the LANGUAGE's grammar if it isn't installed already. LANGUAGE
   must be a symbol."
     (unless (treesit-language-available-p language)
-  	(message "Installing language %s" language)
-  	(treesit-install-language-grammar language)))
+      (message "Installing language %s" language)
+      (treesit-install-language-grammar language)))
 
-     (mapc #'mine/install-treesitter-grammar
-     	  '(nix
-     		go
-     		c
-     		rust
-     		bash
-     		typescript))
+  (mapc #'mine/install-treesitter-grammar
+        '(nix
+          go
+          just
+          nu
+          c
+          rust
+          bash
+          typescript))
    #+END_SRC
 ** fountain-mode
 #+BEGIN_SRC emacs-lisp
@@ -3265,7 +3273,7 @@ or just the function names if the hook name is the same as the package name + "h
 #+END_SRC
 ** rust-mode rust-ts-mode
 #+BEGIN_SRC emacs-lisp
-  (defun rust--mode-hooks-func()
+  (defun hook/rust-ts-mode()
     (lsp)
     (yas-minor-mode 1)
     (vc-mode 1)
@@ -3276,14 +3284,14 @@ or just the function names if the hook name is the same as the package name + "h
     (unless (bound-and-true-p company-p) (company-mode -1))
     (add-hook 'before-save-hook #'lsp-format-buffer 100 t)
     (add-hook 'before-save-hook #'lsp-organize-imports 0 t)
-    (turn-on-evil-mode 1)
+    (turn-on-evil-mode)
     (lsp-ui-mode -1)
     (lsp-ui-doc-mode 1))
 
   (use-package rust-ts-mode
     :ensure t
     :after lsp-mode
-    :hook ((rust-ts-mode . rust--mode-hooks-func))
+    :hook ((rust-ts-mode . hook/rust-ts-mode))
     :config
     :bind (:map rust-ts-mode-map
   			  ("C-3" . 'lsp-ui-doc-glance))

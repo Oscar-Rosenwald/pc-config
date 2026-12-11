@@ -217,11 +217,16 @@ export def flict [] {
 export def "jj today" [
   message?: string # Optional message (default to current time)
 ] {
-  let commitMessage = if $message == null {
-	let now = date now | format date "%d.%m. %Y, %H:%M"
-	if $env.WORK_COMPUTER { 'WORK: ' + $now } else { 'HOME: ' + $now }
-  } else {
-    $message
+  let haveMessage	= $message != null
+  let now			= date now | format date "%d.%m. %Y, %H:%M"
+  let work			= $env.WORK_COMPUTER
+  let ubuntu		= try { lsb_release -a; true } catch { false }
+  
+  let commitMessage = match [ $haveMessage, $work, $ubuntu ] {
+	[ true,     _,     _ ] => $message,
+    [    _,  true,     _ ] => $"WORK: ($now)",
+    [    _, false,  true ] => $"HOME: ($now)",
+    [    _, false, false ] => $"NIX: ($now)",
   }
 
   jj desc -m $"($commitMessage)"

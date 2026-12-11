@@ -18,13 +18,17 @@ alias ~~ = enter_home
 def jgp		[...rest] { ^jj git push -b ...$rest }
 # jj git fetch -b
 def jgf		[...rest] { ^jj git fetch -b ...$rest }
+# jj log -r
 def jr		[...rest] { ^jj log -r ...$rest }
+# git fm; git pull --rebase origin master
 def :grm	[] { scream { git fm; git pull --rebase origin master } "Git Rebase" }
+# git_push --sipmle
 def gps		[] { scream { git_push --simple } "Git Push" }
 # jj bookmark delete && jj bookmark untrack
 def jbd		[...rest] { jj bookmark delete ...$rest; jj bookmark untrack ...$rest }
 # jj describe -m
 def jdm     [message: string, ...rest] { jj describe -m $message ...$rest }
+
 # Aliases
 alias g			= git
 alias gs		= git status
