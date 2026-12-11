@@ -63,6 +63,7 @@
     gcc
     rustc # Rust's compiler
     cargo # Rust's package manager
+    clippy # Rust's linter
     rust-analyzer # Rust's LSP server
     gopls # Go's LSP server
     ferdium # All-in-one messaging app

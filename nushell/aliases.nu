@@ -52,6 +52,7 @@ alias jp		= jgp
 alias jf		= jgf
 alias jfm		= jj git fetch -b master
 alias jpm		= jj git push -b master
+alias jrm       = jj rebase -o master
 
 
 # Emacs

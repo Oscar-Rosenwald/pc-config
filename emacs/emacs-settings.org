@@ -1865,10 +1865,6 @@ or just the function names if the hook name is the same as the package name + "h
     :ensure t
     :defer t)
 
-  (use-package eldoc
-    :ensure t
-    :defer t)
-
   (use-package ivy
     :ensure t)
 
@@ -2670,6 +2666,22 @@ or just the function names if the hook name is the same as the package name + "h
            (mermaid-ts-mode . mermaid-hook-funcs))
     :defer t)
 #+END_SRC
+** eldoc-mode
+#+BEGIN_SRC emacs-lisp
+  (use-package go-eldoc
+    :ensure t
+    :custom
+    (eldoc-echo-area-use-multiline-p 5)
+    (lsp-eldoc-render-all t)
+    :defer t)
+
+  (use-package eldoc
+    :ensure t
+    :custom
+    (eldoc-echo-area-use-multiline-p 5)
+    (lsp-eldoc-render-all t)
+    :defer t)
+#+END_SRC
 ** nushell-mode nushell-ts-mode
 #+BEGIN_SRC emacs-lisp
   (use-package nushell-ts-mode
@@ -3292,7 +3304,6 @@ or just the function names if the hook name is the same as the package name + "h
     :ensure t
     :after lsp-mode
     :hook ((rust-ts-mode . hook/rust-ts-mode))
-    :config
     :bind (:map rust-ts-mode-map
   			  ("C-3" . 'lsp-ui-doc-glance))
     :defer t)
