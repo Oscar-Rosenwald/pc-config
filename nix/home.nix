@@ -207,7 +207,7 @@ in {
               up = "k";
               down = "l";
               left = "j";
-              right = "apostrophe";
+              right = "semicolon";
             }
           )
           # Using arrows
@@ -251,7 +251,7 @@ in {
           {
             "${modifier}+Shift+c" = "reload";
             "${modifier}+Shift+r" = "restart";
-            "${modifier}+semicolon" = "menu";
+            "${modifier}+apostrophe" = "menu";
             "${modifier}+Shift+e" = "swaymsg exit";
             "${modifier}+n" = "exec ${fuzzel}";
           }

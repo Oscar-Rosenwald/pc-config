@@ -2,8 +2,11 @@
 #! nix-shell -i nu
 #! nix-shell -p nushell vim git jujutsu lolcat
 
+# TODO: Document what needs to happen to get this file onto the target
+# computer. SSH, probably.
+
 if ('/etc/nixos-original' | path exists) {
-  print "Found another directory that claims to be the nixos original configuration."
+  print "Found another directory /etc/nixos-original that claims to be the nixos original configuration."
   print "You should look into that. I won't do shit with two 'originals'."
   return 1
 }
@@ -44,11 +47,16 @@ cp -i /etc/nixos-original/hardware-configuration.nix $"($configRepoPath)/nix/($t
 
 log "Putting custom nixos configuration in place so Nix can boot from it"
 sudo ln -s $"($configRepoPath)/nix" /etc/nixos
+# TODO: Add the hardware configuration to git so it's tracked, or
+# document that we first need to add an empty configuration of said
+# name to the repo.
 
 log "Cloning Emacs configuration file"
 cp ~/pc-config/emacs/.emacs ~/.emacs
 
 log "Stand by. Your OS is in the oven..."
 sudo nixos-rebuild --flake /etc/nixos switch
+
+# TODO: Change the pc-config repo's remote so I can push to it.
 
 "Done. Yay!" | lolcat -a -d 50

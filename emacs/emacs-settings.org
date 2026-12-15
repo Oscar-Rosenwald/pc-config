@@ -3334,7 +3334,7 @@ or just the function names if the hook name is the same as the package name + "h
                 ("k" . 'previous-line)
                 ("l" . 'next-line)
                 ("j" . 'evil-backward-char)
-                ("'" . 'evil-forward-char)
+                (";" . 'evil-forward-char)
                 ("h" . 'evil-goto-mark-line))
     :ensure t)
 
@@ -3609,12 +3609,15 @@ auto-complete ac-mode completion
 #+BEGIN_SRC emacs-lisp
   (use-package google-translate
     :bind (("C-c t" . 'google-translate-smooth-translate)
-	   ("C-c T" . 'google-translate-query-translate))
+           ("C-c T" . 'google-translate-query-translate))
+
+    :config
+    (setq google-translate-translation-directions-alist '(("cs" . "en")
+                                                          ("en" . "cs")
+                                                          ("no" . "en")
+                                                          ("en" . "no")))
+    
     :custom
-    (google-translate-translation-directions-alist '(("cs" . "en")
-                                                     ("en" . "cs")
-                                                     ("no" . "en")
-                                                     ("en" . "no")))
     (google-translate-show-phonetic t)
     (google-translate-preferable-input-methods-alist '((norwegian-keyboard . ("no"))
                                                        (czech-qwerty . ("cs"))
