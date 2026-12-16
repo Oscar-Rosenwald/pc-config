@@ -2684,8 +2684,12 @@ or just the function names if the hook name is the same as the package name + "h
 #+END_SRC
 ** nushell-mode nushell-ts-mode
 #+BEGIN_SRC emacs-lisp
+  (defun hook/nushell-mode ()
+    (add-hook 'before-save-hook #'mine/untabify-and-indent t t))
+
   (use-package nushell-ts-mode
     :ensure t
+    :hook ((nushell-ts-mode-hook . hook/nushell-mode))
     :mode "\\.nu\\'"
     :defer t)
 #+END_SRC
@@ -2760,9 +2764,9 @@ or just the function names if the hook name is the same as the package name + "h
 
     (add-to-list 'lsp-language-id-configuration '(typescript-ts-mode . "typescript"))
     (lsp-register-client (make-lsp-client
-  						:new-connection (lsp-stdio-connection '("typescript-language-server" "--stdio"))
-  						:activation-fn (lsp-activate-on "typescript")
-  						:server-id 'typescript-language-server))
+                          :new-connection (lsp-stdio-connection '("typescript-language-server" "--stdio"))
+                          :activation-fn (lsp-activate-on "typescript")
+                          :server-id 'typescript-language-server))
 
     :bind (:map lsp-mode-map
                 ("C-c r"      . #'lsp-find-references)
@@ -3331,6 +3335,7 @@ or just the function names if the hook name is the same as the package name + "h
     (advice-add 'evil-delete-backward-char-and-join :after  #'safe-indent)
 
     :bind (:map evil-motion-state-map
+                ("'" . 'evil-repeat-find-char)
                 ("k" . 'previous-line)
                 ("l" . 'next-line)
                 ("j" . 'evil-backward-char)

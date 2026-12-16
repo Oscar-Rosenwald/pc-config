@@ -32,9 +32,9 @@ export def b [
   let branchTable = parse_branches
   | update branch {|row|
     if $table {
-	  return $row.branch
-	}
-  
+      return $row.branch
+    }
+
     if $row.branch == $currentBranch {
       $"(ansi red)($row.branch)(ansi reset)"
     } else {
@@ -43,26 +43,26 @@ export def b [
   }
   | update status {|x|
     if $table {
-	  return $x.status
-	}
-  
-	let status = $x.status
-	let colour = if $status == 'free' {
-	  'green'
-	} else if $status == 'active' {
-	  'red'
-	} else if $status == 'pipeline' {
-	  'yellow'
-	} else {
-	  'blue'
-	}
+      return $x.status
+    }
 
-	$"(ansi $colour)($status)(ansi reset)"
+    let status = $x.status
+    let colour = if $status == 'free' {
+      'green'
+    } else if $status == 'active' {
+      'red'
+    } else if $status == 'pipeline' {
+      'yellow'
+    } else {
+      'blue'
+    }
+
+    $"(ansi $colour)($status)(ansi reset)"
   }
 
   if $branch != null {
     let branch = if $branch == this { $currentBranch } else { $branch }
-	$branchTable | where branch == $branch
+    $branchTable | where branch == $branch
   } else {
     $branchTable
   }
@@ -86,12 +86,12 @@ export def "b update" [
   }
   | update task { |row|
     if $task == null {
-	  return $row.task
-	}
+      return $row.task
+    }
 
     if $row.branch != $branch {
-	  return $row.task
-	}
+      return $row.task
+    }
 
     $task
   }
@@ -111,11 +111,11 @@ export def "git branch" [] {
   | lines
   | split column --regex " +" checked_out branch_name
   | update branch_name { |row|
-	if $row.checked_out == "*" {
-	$"(ansi red_bold)($row.branch_name)(ansi reset)"
-	} else {
-	$row.branch_name
-	}
+    if $row.checked_out == "*" {
+      $"(ansi red_bold)($row.branch_name)(ansi reset)"
+    } else {
+    $row.branch_name
+    }
   }
   | reject checked_out
 }
@@ -123,14 +123,14 @@ export def "git branch" [] {
 # Commit git changes and optionally push to the remote.
 export def "commit today" [
   message?: string  # Overrides default commit message
-  --all (-a)        # All all unstaged files first 
+  --all (-a)        # All all unstaged files first
   --keep (-k)       # Make the commit but don't push
 ] {
   if $all { git add . }
 
   let commitMessage = if $message == null {
-	let now = date now | format date "%d.%m. %Y, %H:%M"
-	if $env.WORK_COMPUTER { 'WORK: ' + $now } else { 'HOME: ' + $now }
+    let now = date now | format date "%d.%m. %Y, %H:%M"
+    if $env.WORK_COMPUTER { 'WORK: ' + $now } else { 'HOME: ' + $now }
   } else { $message }
 
   git commit -m $"($commitMessage)"
@@ -143,22 +143,22 @@ export def gl [
   git log --oneline --decorate -n 10
   | lines
   | parse -r '^(?P<hash>\w+)\s+(?:\((?P<branch>.*?)\)\s+)?(?P<message>.*)$'
-  | upsert branch {|row| 
+  | upsert branch {|row|
     $row.branch
-    | default "" 
-    | split row ", " 
+    | default ""
+    | split row ", "
     | each { str replace -r '.* -> ' '' }
-	| each { |x|
-	  if ($x | str starts-with 'origin/') {
-		$"(ansi blue)($x)(ansi reset)"
-	  } else if ($x | str starts-with 'tag: ') {
-		$"(ansi green)($x | str replace -r '^tag: ' '')(ansi reset)"
-	  } else {
+    | each { |x|
+      if ($x | str starts-with 'origin/') {
+        $"(ansi blue)($x)(ansi reset)"
+      } else if ($x | str starts-with 'tag: ') {
+        $"(ansi green)($x | str replace -r '^tag: ' '')(ansi reset)"
+      } else {
         $"(ansi white)($x)(ansi reset)"
-	  }
-	}
+      }
+    }
     | where ($it | is-not-empty)
-	| str join (char nl)
+    | str join (char nl)
   }
   | update hash { |row| $"(ansi yellow_bold)($row.hash)(ansi reset)" }
   | update message { |row| $"(ansi cyan)($row.message)(ansi reset)" }
@@ -182,26 +182,26 @@ export def git_push [
   }
 
   if $env.LAST_EXIT_CODE != 0 {
-	^dunstify -a failure "Git push FAILED"
-	return
+    ^dunstify -a failure "Git push FAILED"
+    return
   }
 
   ^dunstify -a success "Git push SUCCESS"
 
   if (b --table | any { $in.branch == $currentBranch }) == false {
-	# This means the current branch isn't in the branch list. That's okay.
+    # This means the current branch isn't in the branch list. That's okay.
     return
   }
 
   let currentStatus = b --table | where branch == $currentBranch | get status
   if ($currentStatus | is-empty) {
-	error make $"no status on branch '$currentBranch'"
+    error make $"no status on branch '$currentBranch'"
   }
 
   if $currentStatus == 'active' {
-	b update $currentBranch 'pipeline'
+    b update $currentBranch 'pipeline'
   } else if $currentStatus == 'free' {
-	b update $currentBranch 'pipeline' --task (input "What is the new task: ")
+    b update $currentBranch 'pipeline' --task (input "What is the new task: ")
   }
 }
 
@@ -217,13 +217,13 @@ export def flict [] {
 export def "jj today" [
   message?: string # Optional message (default to current time)
 ] {
-  let haveMessage	= $message != null
-  let now			= date now | format date "%d.%m. %Y, %H:%M"
-  let work			= $env.WORK_COMPUTER
-  let ubuntu		= try { lsb_release -a; true } catch { false }
-  
+  let haveMessage   = $message != null
+  let now           = date now | format date "%d.%m. %Y, %H:%M"
+  let work          = $env.WORK_COMPUTER
+  let ubuntu        = try { lsb_release -a; true } catch { false }
+
   let commitMessage = match [ $haveMessage, $work, $ubuntu ] {
-	[ true,     _,     _ ] => $message,
+    [ true,     _,     _ ] => $message,
     [    _,  true,     _ ] => $"WORK: ($now)",
     [    _, false,  true ] => $"HOME: ($now)",
     [    _, false, false ] => $"NIX: ($now)",
@@ -238,22 +238,22 @@ export def "jj push" [
   bookmarkName?: string # Optional name of the bookmark to push
 ] {
   let bookmarkName = if $bookmarkName == null {
-	# We'll assume this is what the user wants because nothing else makes much
-	# sense, does it?
-	jj bookmark advance
+    # We'll assume this is what the user wants because nothing else makes much
+    # sense, does it?
+    jj bookmark advance
 
-	let branchNames = (jj log
+    let branchNames = (jj log
       -r @
       --template 'bookmarks.join("\n")'
       --no-graph
       --no-pager )
       | lines
 
-	if ($branchNames | length) != 1 {
-	  error make $"Found ($branchNames | length) bookmarks, wanted 1: ($branchNames | str join ', ')"
-	}
+    if ($branchNames | length) != 1 {
+      error make $"Found ($branchNames | length) bookmarks, wanted 1: ($branchNames | str join ', ')"
+    }
 
-	$branchNames | first
+    $branchNames | first
   } else {
     $bookmarkName
   }
