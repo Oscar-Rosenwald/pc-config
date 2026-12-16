@@ -104,6 +104,15 @@
   (make-variable-buffer-local 'cw-pre-yank-length)
   (make-variable-buffer-local 'cw-pre-yank-point)
 #+END_SRC
+* Faces
+#+BEGIN_SRC emacs-lisp
+  (defface face/highlight-scene-separator
+    '((t :inherit default
+         :background "yellow"
+         :foreground "black"
+         :extend t))
+    "Face to highlight chapter breaks (written as \"==\").")
+#+END_SRC
 * Functions
 #+BEGIN_SRC emacs-lisp
   (defun safe-indent (&rest a)
@@ -325,9 +334,11 @@
     (auto-fill-mode -1)
     (olivetti-80 80)
     (mine/set-single-quotes-as-primary)
+    (org-sticky-header-mode -1)
     (centred-cursor-double-mode 1)
     (unless use-parts (mine/do-not-use-parts-in-books))
     (highlight-phrase "\"[^\"]+\"" 'diary-time)
+    (highlight-phrase "^==\n$" 'face/highlight-scene-separator)
     (setq-local global-hl-line-mode nil)
     (display-line-numbers-mode -1))
 
@@ -1923,6 +1934,7 @@ or just the function names if the hook name is the same as the package name + "h
     (org-todo--advice-heading-movement current-prefix-arg))
 
   (defun mine/writing-org-roam-file ()
+    "Prepare the current buffer for work on my writing. Generic for all writing-related buffers."
     (auto-fill-mode 1)
     (flyspell-mode 1)
     (setq-local ispell-personal-dictionary mine/org-roam-writing-dir))
@@ -2183,6 +2195,13 @@ or just the function names if the hook name is the same as the package name + "h
     :after org
     :defer t)
 
+  ;; Shows heading hierarchy in the top line of an org buffer.
+  (use-package org-sticky-header
+    :hook (org-mode)
+    :custom
+    (org-sticky-header-full-path 'full)
+    :ensure t)
+
   (use-package org-roam
     :ensure t
     :custom
@@ -2372,10 +2391,11 @@ or just the function names if the hook name is the same as the package name + "h
 #+BEGIN_SRC emacs-lisp
   (defun fountain-insert-two-newlines () (interactive) (insert "\n\n"))
 
-  (defun mine/fountain-mode-hooks ()
+  (defun hook/fountain-mode ()
     (centred-cursor-mode 1)
     (flyspell-mode 1)
     (olivetti-80 90)
+    (display-line-numbers-mode -1)
     (customize-set-variable 'fountain-hide-emphasis-markup t))
 
   (defun mine/fountain-next-character-dialog ()
@@ -2391,25 +2411,25 @@ or just the function names if the hook name is the same as the package name + "h
     If on scene heading, insert one newline and continue action."
     (interactive)
     (let ((full-line (buffer-substring-no-properties (point-at-bol) (point-at-eol))))
-  	(cond ((and (eolp) (bolp)) (newline))
-  		  ((fountain-match-character t) (progn (end-of-line) (newline)))
-  		  ((fountain-match-paren) (newline))
-  		  ((fountain-match-synopsis) (newline))
-  		  ((fountain-match-metadata) (newline))
-  		  ((string-match-p fountain-lyrics-regexp full-line) (newline))
-  		  (t (newline 2)))))
+      (cond ((and (eolp) (bolp)) (newline))
+            ((fountain-match-character t) (progn (end-of-line) (newline)))
+            ((fountain-match-paren) (newline))
+            ((fountain-match-synopsis) (newline))
+            ((fountain-match-metadata) (newline))
+            ((string-match-p fountain-lyrics-regexp full-line) (newline))
+            (t (newline 2)))))
 
   (defun mine/fountain-insert-parent ()
     "When anywhere within a dialogue or character line, goes one line below
   and inserts a parenthetical there."
     (interactive)
     (when (or (fountain-in-dialog-maybe)
-  			(fountain-match-character))
-  	(end-of-line)
-  	(newline)
-  	(insert-parentheses)
-  	(unless evil-insert-state-minor-mode
-  	  (evil-insert 0))))
+              (fountain-match-character))
+      (end-of-line)
+      (newline)
+      (insert-parentheses)
+      (unless evil-insert-state-minor-mode
+        (evil-insert 0))))
 
   (defun fountain-upcase-colon-line--advice-after (arg)
     (interactive "P")
@@ -2480,24 +2500,24 @@ or just the function names if the hook name is the same as the package name + "h
 
     :config
     (mapc (lambda (suffix) (add-to-list 'fountain-scene-heading-suffix-list suffix))
-  		'("MORNING" "DAWN" "EVENING" "NOON" "DUSK" "VARIOUS"))
+          '("MORNING" "DAWN" "EVENING" "NOON" "DUSK" "VARIOUS"))
     (advice-add #'fountain-upcase-line-and-newline :after 'fountain-upcase-colon-line--advice-after)
     
-    :hook ((fountain-mode . mine/fountain-mode-hooks))
+    :hook ((fountain-mode . hook/fountain-mode))
     :ensure t
     :bind (:map fountain-mode-map
-  			  ("C-`"		. #'cw-fountain-count)
-  			  ("M-p"		. #'ace-window)
-  			  ("C-c u"		. #'fountain-outline-up)
-  			  ("C-c p"		. #'fountain-outline-previous)
-  			  ("C-c n"		. #'fountain-outline-next)
-  			  ("C-c b"		. #'outline-backward-same-level)
-  			  ("C-c f"		. #'outline-forward-same-level)
-  			  ("C-c C-b"	. #'outline-backward-same-level)
-  			  ("C-c C-f"	. #'outline-forward-same-level)
-  			  ("<C-return>" . #'mine/fountain-next-character-dialog)
-  			  ("RET"		. #'mine/fountain-return)
-  			  ("C-9"		. #'mine/fountain-insert-parent))
+                ("C-`"        . #'cw-fountain-count)
+                ("M-p"        . #'ace-window)
+                ("C-c u"      . #'fountain-outline-up)
+                ("C-c p"      . #'fountain-outline-previous)
+                ("C-c n"      . #'fountain-outline-next)
+                ("C-c b"      . #'outline-backward-same-level)
+                ("C-c f"      . #'outline-forward-same-level)
+                ("C-c C-b"    . #'outline-backward-same-level)
+                ("C-c C-f"    . #'outline-forward-same-level)
+                ("<C-return>" . #'mine/fountain-next-character-dialog)
+                ("RET"        . #'mine/fountain-return)
+                ("C-9"        . #'mine/fountain-insert-parent))
 
     :defer t)
 #+END_SRC
