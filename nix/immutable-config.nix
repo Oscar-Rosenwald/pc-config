@@ -49,6 +49,7 @@
 
   time.timeZone = "Europe/London";
   services.xserver.xkb.layout = "us";
+  services.xserver.xkb.options = "compose:sclk"; # Fallback in case Sway's config doesn't work
   services.printing.enable = true;
 
   i18n.defaultLocale = "en_GB.UTF-8";

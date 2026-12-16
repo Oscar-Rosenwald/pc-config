@@ -273,6 +273,15 @@ in {
           }
         ];
 
+        # Configure how the keyboard behaves. Wayland doesn't have
+        # it's own server that interprets keyboard events, so Sway has
+        # to handle them all.
+        input."type:keyboard" = {
+          # Make the scroll-lock key the Compose Key which is used to
+          # type special characters. E.g. ø is typed "Compose + / + o".
+          xkb_options = "compose:sclk";
+        };
+
         # TODO:
         # - mod+x
         # - mod+z
