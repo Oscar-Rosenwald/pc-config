@@ -69,5 +69,6 @@
     ferdium # All-in-one messaging app
     fuzzel # App launcher
     just # Makefile replacement
+    sqlite
   ];
 }

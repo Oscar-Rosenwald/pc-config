@@ -173,6 +173,17 @@ in {
 
   home.file.".config/terminator".source = configFiles.terminator;
 
+  programs.anki = {
+    enable = true;
+    theme = "dark";
+    profiles."oscar" = {
+      default = true;
+      sync.username = "rosenwald.private@gmail.com";
+      sync.autoSync = true;
+      sync.keyFile = configFiles.ankiKeyFile;
+    };
+  };
+
   wayland.windowManager.sway = {
     enable = true;
     config =

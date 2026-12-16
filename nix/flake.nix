@@ -25,115 +25,122 @@
   };
 
   outputs = { self, nixpkgs, home-manager, ... }@inputs:
-    let
-      system            = "x86_64-linux";
-      pkgs              = import nixpkgs { inherit system; config.allowUnfree = true; };
-      configFiles       = self.outputs.files;
-      configValues      = self.outputs.values;
-      utils             = import ./utils.nix;
-      specialArgs       = {
-        inherit inputs;
-        inherit configValues;
-        inherit configFiles;
-      };
-      # buildHostConfiguration :: hardwareName -> hardwareConfig -> hostname-nixosConfig
-      buildHostConfiguration = utils.buildHostConfiguration {
-        configurationFile = configFiles.masterConfig;
-        inherit specialArgs;
-        inherit home-manager;
-        inherit nixpkgs;
-      };
-    in {
-      # Holds paths to files which the caller (home-manager config) needs. This
-      # should guarantee that the files exist.
-      files = {
-        # These are used in the nushell config text, so we must ensure they
-        # exist.
-        nushell = {
-          aliases = ./../nushell/aliases.nu;
-          chdir = ./../nushell/chdir.nu;
-          completions = ./../nushell/completions.nu;
-          docker = ./../nushell/docker.nu;
-          external = ./../nushell/external.nu;
-          git = ./../nushell/git.nu;
-          grep = ./../nushell/grep.nu;
-          jj = ./../nushell/jj.nu;
-          kubectl = ./../nushell/kubectl.nu;
-          loadEnv = ./../nushell/load_env.nu;
-          misc = ./../nushell/misc.nu;
-          notes = ./../nushell/notes.org;
-          resiliency = ./../nushell/resiliency.nu;
-          screens = ./../nushell/screens.nu;
-          ssh = ./../nushell/ssh.nu;
-          testsMod = ./../nushell/tests_mod.nu;
-          updatePath = ./../nushell/update_path.nu;
-          vms = ./../nushell/vms.nu ;
-        };
-
-        jujutsu = ./../jj/config.toml;
-        vim = ./../vim;
-        dunst = ./../dunst;
-        terminator = ./../terminator;
-        masterConfig = ./configuration.nix;
-      };
-
-      # Holds random values which the caller (home-manager config) needs. These
-      # values are derived somehow from the files in the 'files' set above, so
-      # they must be defined here as well.
-      values = {
-        ssh =
-          let
-            sshDir = "~/.ssh";
-          in {
-            # The identity file used by default and for private github.
-            defaultIdentity = "${sshDir}/default";
-
-            # The identity file used at work for contacting Motorola's GitHub or
-            # GitLab.
-            workIdentity = "${sshDir}/work";
-          };
-      };
-
-      # Contains information local to specific hosts, i.e., specific machines.
-      hardware = {
-        # The qemu virtual machine.
-        qemuVm = {
-          hostname = "qemu-william";
-          hardwareConfiguration = ./qemu-hardware-configuration.nix;
-          bootloaderDevice = "/dev/sda";
-          supportEfi = false;
-        };
-
-        # The qemu virtual machine on the work laptop.
-        workQemuVm = {
-          hostname = "work-qemu-william";
-          hardwareConfiguration = ./workQemuVm-hardware-configuration.nix;
-          bootloaderDevice = "/dev/sda";
-          supportEfi = false;
-        };
-
-        # Any machine whose hostname we wish to change. Need to build-switch nixos
-        # with this, then reboot, and the machine will have a different hostname.
-        # Feel free to change [hostname] (the current one) and [hostnameOverride]
-        # (the target hostname) to do this. No machine will (or can) use this
-        # config long-term.
-        hostRename = self.hardware.workQemuVm // {
-          hostname = "bad";
-          hostnameOverride = "work-qemu-william";
-        };
-
-        # For new installations. Never touch this :).
-        newHost = self.hardware.workQemuVm // {
-          hostname = "nixos";
-          hostnameOverride = "intentionally-blank";
-        };
-      };
-
-      nixosConfigurations =
-        # concatMapAttrs :: (name -> value -> {mapName: mapValue}) -> {name: value} -> {mapName: mapValue}
-        #
-        # This will produce a set of nixosConfigurations where each attribute is
-        # a hostname and contains the hosts's configuration.
-        pkgs.lib.attrsets.concatMapAttrs buildHostConfiguration self.outputs.hardware;
+  let
+    system            = "x86_64-linux";
+    pkgs              = import nixpkgs { inherit system; config.allowUnfree = true; };
+    configFiles       = self.outputs.files;
+    configValues      = self.outputs.values;
+    utils             = import ./utils.nix;
+    specialArgs       = {
+      inherit inputs;
+      inherit configValues;
+      inherit configFiles;
     };
+    # buildHostConfiguration :: hardwareName -> hardwareConfig -> hostname-nixosConfig
+    buildHostConfiguration = utils.buildHostConfiguration {
+      configurationFile = configFiles.masterConfig;
+      inherit specialArgs;
+      inherit home-manager;
+      inherit nixpkgs;
+    };
+  in {
+
+    # Holds paths to files which the caller (home-manager config) needs. This
+    # should guarantee that the files exist.
+    files = {
+      # This file's content was generated by signing into the Anki app
+      # (getting an error because the app tried to save this file
+      # itself, which of course doesn't work with home-manager,
+      # reading the error details and finding the key in there.
+      ankiKeyFile = ./../anki/login-key;
+
+      # These are used in the nushell config text, so we must ensure they
+      # exist.
+      nushell = {
+        aliases = ./../nushell/aliases.nu;
+        chdir = ./../nushell/chdir.nu;
+        completions = ./../nushell/completions.nu;
+        docker = ./../nushell/docker.nu;
+        external = ./../nushell/external.nu;
+        git = ./../nushell/git.nu;
+        grep = ./../nushell/grep.nu;
+        jj = ./../nushell/jj.nu;
+        kubectl = ./../nushell/kubectl.nu;
+        loadEnv = ./../nushell/load_env.nu;
+        misc = ./../nushell/misc.nu;
+        notes = ./../nushell/notes.org;
+        resiliency = ./../nushell/resiliency.nu;
+        screens = ./../nushell/screens.nu;
+        ssh = ./../nushell/ssh.nu;
+        testsMod = ./../nushell/tests_mod.nu;
+        updatePath = ./../nushell/update_path.nu;
+        vms = ./../nushell/vms.nu ;
+      };
+
+      jujutsu = ./../jj/config.toml;
+      vim = ./../vim;
+      dunst = ./../dunst;
+      terminator = ./../terminator;
+      masterConfig = ./configuration.nix;
+    };
+
+    # Holds random values which the caller (home-manager config) needs. These
+    # values are derived somehow from the files in the 'files' set above, so
+    # they must be defined here as well.
+    values = {
+      ssh =
+        let
+          sshDir = "~/.ssh";
+        in {
+          # The identity file used by default and for private github.
+          defaultIdentity = "${sshDir}/default";
+
+          # The identity file used at work for contacting Motorola's GitHub or
+          # GitLab.
+          workIdentity = "${sshDir}/work";
+        };
+    };
+
+    # Contains information local to specific hosts, i.e., specific machines.
+    hardware = {
+      # The qemu virtual machine.
+      qemuVm = {
+        hostname = "qemu-william";
+        hardwareConfiguration = ./qemu-hardware-configuration.nix;
+        bootloaderDevice = "/dev/sda";
+        supportEfi = false;
+      };
+
+      # The qemu virtual machine on the work laptop.
+      workQemuVm = {
+        hostname = "work-qemu-william";
+        hardwareConfiguration = ./workQemuVm-hardware-configuration.nix;
+        bootloaderDevice = "/dev/sda";
+        supportEfi = false;
+      };
+
+      # Any machine whose hostname we wish to change. Need to build-switch nixos
+      # with this, then reboot, and the machine will have a different hostname.
+      # Feel free to change [hostname] (the current one) and [hostnameOverride]
+      # (the target hostname) to do this. No machine will (or can) use this
+      # config long-term.
+      hostRename = self.hardware.workQemuVm // {
+        hostname = "bad";
+        hostnameOverride = "work-qemu-william";
+      };
+
+      # For new installations. Never touch this :).
+      newHost = self.hardware.workQemuVm // {
+        hostname = "nixos";
+        hostnameOverride = "intentionally-blank";
+      };
+    };
+
+    nixosConfigurations =
+      # concatMapAttrs :: (name -> value -> {mapName: mapValue}) -> {name: value} -> {mapName: mapValue}
+      #
+      # This will produce a set of nixosConfigurations where each attribute is
+      # a hostname and contains the hosts's configuration.
+      pkgs.lib.attrsets.concatMapAttrs buildHostConfiguration self.outputs.hardware;
+  };
 }
