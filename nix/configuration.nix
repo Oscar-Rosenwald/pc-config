@@ -65,6 +65,7 @@
     cargo # Rust's package manager
     clippy # Rust's linter
     rust-analyzer # Rust's LSP server
+    rustfmt # rust formatter tool
     gopls # Go's LSP server
     ferdium # All-in-one messaging app
     fuzzel # App launcher
