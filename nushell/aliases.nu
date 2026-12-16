@@ -45,6 +45,7 @@ alias jn		= jj new
 alias jd		= jj describe
 alias jss		= jj show -s
 alias jsh		= jj show
+alias jshw      = jj show --ignore-all-space
 alias jbl		= jj bookmark list
 alias "jj copy" = jj duplicate
 alias "j clone" = jj duplicate

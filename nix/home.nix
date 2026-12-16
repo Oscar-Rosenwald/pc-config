@@ -23,9 +23,10 @@ let
   configFiles = specialArgs.configFiles;
   configValues = specialArgs.configValues;
   lib = pkgs.lib;
+  username = "william";
 in {
-  home.username = "william";
-  home.homeDirectory = "/home/william";
+  home.username = username;
+  home.homeDirectory = "/home/${username}";
   home.stateVersion = "26.05";
 
   # This comes from carapace's docs. We must produce the init.nu file for
@@ -295,5 +296,18 @@ in {
         #     bindsym $mod+0 input type:keyboard xkb_switch_layout next
         # - window/border colours
       };
+  };
+
+  # Configure the terminal
+  programs.foot = {
+    enable = true;
+    settings = {
+      mouse.hide-when-typing = "yes";
+      main = {
+        dpi-aware = "yes";
+        font = "monospace:size=10";
+        shell = "/etc/profiles/per-user/${username}/bin/nu";
+      };
+    };
   };
 }
