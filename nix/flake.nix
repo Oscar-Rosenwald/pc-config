@@ -80,7 +80,6 @@
       jujutsu = ./../jj/config.toml;
       vim = ./../vim;
       dunst = ./../dunst;
-      terminator = ./../terminator;
       masterConfig = ./configuration.nix;
     };
 

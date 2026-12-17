@@ -172,8 +172,6 @@ in {
 
   home.file.".config/dunst/".source = configFiles.dunst;
 
-  home.file.".config/terminator".source = configFiles.terminator;
-
   programs.anki = {
     enable = true;
     theme = "dark";
@@ -190,8 +188,7 @@ in {
     config =
       let
         modifier = "Mod4";
-        terminal = "${pkgs.terminator}/bin/terminator";
-        fuzzel = "${pkgs.fuzzel}/bin/fuzzel";
+        fuzzel = "${pkgs.fuzzel}/bin/fuzzel"; # App selector
       in {
         inherit modifier;
         focus.followMouse = true;

@@ -30,7 +30,6 @@
     wget
     git
     firefox 
-    terminator # Terminal emulator.
     flameshot # Screenshots
     wl-clipboard # wl-copy and wl-paste for copy/paste from stdin / stdout
     foot # Sway terminal
