@@ -26,47 +26,51 @@
   # Which packages to install system-wide
   # You can use https://search.nixos.org/ to find more packages (and options).
   environment.systemPackages = with pkgs; [
-    vim
+    # Command line and OS utilities
     wget
-    git
-    firefox 
-    flameshot # Screenshots
-    wl-clipboard # wl-copy and wl-paste for copy/paste from stdin / stdout
-    foot # Sway terminal
-    waybar # Sway status bar
-    wofi # App launcher
-    wl-clipboard # Clipboard for Wayland
-    nushell # Better Bash
-    jujutsu # Git command-line frontend
-    vivaldi
-    google-chrome
-    slack
-    gimp
-    inkscape
-    bat # Better cat
-    eza # Better ls
-    fzf # Fuzzy finder
     carapace # All-in-one command-line completion
-    nnn # terminal file manager
     zip
     unzip
     dnsutils
     file
     which
-    tree
     killall
-    nix-output-monitor # "nom" is like "nix" but better output
-    glow # markdown highlighting in terminal
+    gnumake # Makefile
     lsof
-    emacs
     gnutls
     gcc
-    rustc # Rust's compiler
-    cargo # Rust's package manager
-    clippy # Rust's linter
-    rust-analyzer # Rust's LSP server
-    rustfmt # rust formatter tool
-    gopls # Go's LSP server
+
+    # Applications and tools
+    flameshot           # Screenshots
+    glow                # markdown highlighting in terminal
+    gopls               # Go's LSP server
+    typst               # Exporting text to PDFs (not latex)
+    kdePackages.okular  # Viewing PDFs
+    slack
+    vim
+    git
+    gimp
+    inkscape
+    sqlite
+    emacs
+
+    # App replacements
+    just                # Better make
+    nix-output-monitor  # "nom" is like "nix" but better output
+    tree                # Tree-like view of the file structure
+    bat                 # Better cat
+    eza                 # Better ls
+    fzf                 # Fuzzy finder
+    nnn                 # terminal file manager
+    nushell             # Better Bash
+    jujutsu             # Git command-line frontend
+
+    # Rust
+    rustc           # Rust's compiler
+    cargo           # Rust's package manager
+    clippy          # Rust's linter
+    rust-analyzer   # Rust's LSP server
+    rustfmt         # rust formatter tool
 
     # Spelling tools and dictionaries
     ispell                  # Checks individual words against dictionaries
@@ -74,9 +78,18 @@
     hunspellDicts.en_GB-ise # British
     hunspellDicts.nb-no     # Bokmål
     hunspellDicts.cs_CZ     # Czech
+
+    # Wayland + Sway
+    waybar          # Sway status bar
+    wofi            # App launcher
+    wl-clipboard    # Clipboard for Wayland
+    foot            # Sway terminal
+    fuzzel          # App launcher
+
+    # Browsers and the internet
+    firefox 
+    vivaldi
+    google-chrome
     ferdium # All-in-one messaging app
-    fuzzel # App launcher
-    just # Makefile replacement
-    sqlite
   ];
 }
