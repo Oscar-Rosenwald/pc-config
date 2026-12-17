@@ -68,6 +68,13 @@
     rust-analyzer # Rust's LSP server
     rustfmt # rust formatter tool
     gopls # Go's LSP server
+
+    # Spelling tools and dictionaries
+    ispell                  # Checks individual words against dictionaries
+    hunspell                # Used for multiple languages at once
+    hunspellDicts.en_GB-ise # British
+    hunspellDicts.nb-no     # Bokmål
+    hunspellDicts.cs_CZ     # Czech
     ferdium # All-in-one messaging app
     fuzzel # App launcher
     just # Makefile replacement

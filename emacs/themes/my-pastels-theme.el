@@ -75,7 +75,7 @@
  '(fountain-section-heading-2 ((t (:inherit outline-2 :weight bold))))
  '(hl-line ((t (:inherit nil :underline (:color "green1" :style dots :position -4)))))
  '(org-code ((t (:background "gray" :foreground "yellow"))))
- '(org-verbatim ((t (:background "gray" :foreground "#00F5D4"))))
+ '(org-verbatim ((t (:background "gray" :foreground "#375597"))))
  '(lsp-face-highlight-read ((t (:underline (:color foreground-color :style line :position nil) :inherit (highlight)))))
  '(line-number ((t (:inherit (shadow default) :foreground "light blue"))))
  '(line-number-current-line ((t (:inherit line-number :foreground "red"))))

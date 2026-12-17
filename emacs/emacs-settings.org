@@ -1504,7 +1504,10 @@
         mac-right-option-modifier 'control
         custom-theme-directory "~/pc-config/emacs/themes/"
         highlight-indent-guides-responsive 'stack
-        highlight-indent-guides-method 'character)
+        highlight-indent-guides-method 'character
+        ispell-program-name "hunspell"
+        ispell-really-hunspell t
+        ispell-local-dictionary "en_GB,nb_NO,cs_CZ")
 
   (setq quick-action-go-debugging
         '((?u "insert useless"        :var go-insert-useless)
@@ -1691,8 +1694,8 @@
           (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src")
           (yaml "https://github.com/ikatyang/tree-sitter-yaml")
           (cpp "https://github.com/ikatyang/tree-sitter-cpp")
-  		(nu "https://github.com/nushell/tree-sitter-nu")
-  		(just "https://github.com/casey/tree-sitter-just")
+          (nu "https://github.com/nushell/tree-sitter-nu")
+          (just "https://github.com/casey/tree-sitter-just")
           (nix "https://github.com/nix-community/tree-sitter-nix")
           (rust "https://github.com/tree-sitter/tree-sitter-rust")))
 
@@ -2192,8 +2195,7 @@ or just the function names if the hook name is the same as the package name + "h
 
   (use-package ox-typst
     :ensure t
-    :after org
-    :defer t)
+    :after org)
 
   ;; Shows heading hierarchy in the top line of an org buffer.
   (use-package org-sticky-header
@@ -3651,6 +3653,30 @@ auto-complete ac-mode completion
     (google-translate-enable-ido-completion t)
     :ensure t)
 #+END_SRC
+** ispell-mode hunspell-mode spelling
+#+BEGIN_SRC emacs-lisp
+  (use-package ispell
+    :ensure nil ; Built into Emacs
+    :config
+    (let ((new-ispell-dictionary
+           '("en_GB,nb_NO,cs_CZ"        ; Custom dictionary name in Emacs
+             "[[:alpha:]]"              ; Casechars (letters allowed in words)
+             "[^[:alpha:]]"             ; Not-casechars (word separators)
+             "[']"                      ; Otherchars (characters inside words, e.g., apostrophes)
+             t                          ; Many-otherchars-p (allow multiple otherchars)
+             ("-d" "en_GB,nb_NO,cs_CZ") ; Arguments passed to Hunspell
+             nil                        ; Extended character mode
+             utf-8)))                   ; Character encoding
+
+      (if (and (boundp 'ispell-local-dictionary-alist)
+               (listp 'ispell-local-dictionary-alist))
+          (add-to-list 'ispell-local-dictionary-alist
+                       new-ispell-dictionary)
+        (setq ispell-local-dictionary-alist (list new-ispell-dictionary))))
+
+    (ispell-hunspell-add-multi-dic ispell-local-dictionary)
+    (ispell-set-spellchecker-params))
+#+END_SRC
 * Generics
 hooks, advice, global key bindings not tied to installed packages
 #+BEGIN_SRC emacs-lisp
@@ -3909,4 +3935,4 @@ hooks, advice, global key bindings not tied to installed packages
 # eval: (visual-line-mode -1)
 # eval: (toggle-truncate-lines)
 # eval: (when (boundp 'specific-string-insertion) (specific-string-insertion 1))
-# end:
+# End:
