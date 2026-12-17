@@ -1,4 +1,4 @@
-;;; DO NOT LINK THIS FILE. COPY IT LIKE A GOOD BOY.
+;;; DO NOT LINK THIS FILE. COPY IT LIKE A GOOD BOY.  -*- lexical-binding: t; -*-
 
 (custom-set-variables
  ;; custom-set-variables was added by Custom.

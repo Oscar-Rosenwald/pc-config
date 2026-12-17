@@ -22,6 +22,13 @@
   # home-manager apparently).
   security.polkit.enable = true;
 
+  # Bluetooth configuration
+  services.blueman.enable = true;
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+  };
+
   # Sound config
   security.rtkit.enable = true;
   services.pipewire = {

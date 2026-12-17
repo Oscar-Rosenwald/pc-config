@@ -1,3 +1,6 @@
+#+begin_src emacs-lisp
+  ;;;  -*- lexical-binding: t -*-
+#+end_src
 * Custom opts, vars, and consts
 #+BEGIN_SRC emacs-lisp
   (defconst mine/org-roam-writing-dir (expand-file-name "~/Private/org-roam/Writing/.dictionary"))
